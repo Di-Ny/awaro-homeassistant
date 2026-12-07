@@ -1,0 +1,30 @@
+{
+  "domain": "awaro",
+  "name": "Awaro",
+  "codeowners": ["@Di-Ny"],
+  "config_flow": true,
+  "dependencies": ["usb", "webhook"],
+  "documentation": "https://github.com/Di-Ny/awaro-homeassistant",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Di-Ny/awaro-homeassistant/issues",
+  "loggers": ["awaro"],
+  "requirements": ["awaro==0.4.0"],
+  "usb": [
+    {
+      "vid": "303A",
+      "pid": "1001"
+    }
+  ],
+  "version": "0.1.0",
+  "zeroconf": [
+    {
+      "type": "_http._tcp.local.",
+      "name": "lora gateway web*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "passerelle awaro*"
+    }
+  ]
+}

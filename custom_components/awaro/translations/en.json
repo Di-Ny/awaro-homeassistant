@@ -1,0 +1,274 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add an Awaro gateway",
+        "description": "How is the box connected to Home Assistant?",
+        "menu_options": {
+          "pick_port": "USB cable plugged into this Home Assistant machine",
+          "network": "Network (Wi-Fi), by its address"
+        }
+      },
+      "pick_port": {
+        "title": "Awaro on USB",
+        "description": "Choose the USB port of the box ({count} ESP32 USB port(s) found). Only the native USB port of an Awaro Pro or Awaro LT can be used here. Close any other program that uses this port first (for example the lorawan2mqtt bridge).",
+        "data": {
+          "port": "USB port"
+        },
+        "data_description": {
+          "port": "On Linux, the stable name is /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_…"
+        }
+      },
+      "usb_confirm": {
+        "title": "Awaro found on USB",
+        "description": "{product} {name}, firmware {fw}, on {port}.\n\nHome Assistant will hold this USB port: it receives the measurements of every sensor declared on the box, and you can add, remove and configure sensors from Home Assistant. No broker, no Wi-Fi needed."
+      },
+      "usb_confirm_stream": {
+        "title": "Awaro found on USB (measurements only)",
+        "description": "{product} {name}, firmware {fw}, on {port}.\n\nHome Assistant will receive the measurements of every sensor declared on the box. Adding, removing or configuring sensors from Home Assistant needs firmware {min_fw} or later: until the box is updated, do it on its web page."
+      },
+      "network": {
+        "title": "Awaro on the network",
+        "description": "Address of the box: its IP address, or awaro-XXXXXX.local (XXXXXX is printed on its label). The box will push its measurements to Home Assistant through a webhook integration it creates on the box.",
+        "data": {
+          "host": "Address"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Awaro found on the network",
+        "description": "{product} {name} at {host}, firmware {fw}. Add it? The box will push its measurements to Home Assistant through a webhook integration created on the box."
+      },
+      "auth": {
+        "title": "Web password of the box",
+        "description": "The box at {host} is protected by a web password (padlock button of its page).",
+        "data": {
+          "username": "User name",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Web password changed",
+        "description": "The box {name} refuses the stored web password. Enter the new one.",
+        "data": {
+          "username": "User name",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "not_esp32_port": "This is not the native USB port of an Awaro (ESP32, USB id 303A:1001). Home Assistant never writes to other ports: USB-serial chips also drive Zigbee and Z-Wave sticks.",
+      "port_in_use": "Another integration of Home Assistant uses this port.",
+      "port_busy": "Another program holds this port (for example the lorawan2mqtt bridge service). Stop it, then try again.",
+      "cannot_open": "The port cannot be opened (missing, or no permission).",
+      "not_awaro": "No Awaro answered there.",
+      "cannot_connect": "The box does not answer at this address.",
+      "invalid_auth": "Wrong user name or password."
+    },
+    "abort": {
+      "already_configured": "This box is already set up.",
+      "not_awaro": "This device is not an Awaro.",
+      "port_in_use": "Another integration of Home Assistant uses this USB port.",
+      "port_busy": "Another program holds the USB port {port} (for example the lorawan2mqtt bridge service). Stop it, then add the box again.",
+      "cannot_open": "The USB port {port} cannot be opened.",
+      "wrong_box": "This address now answers with another box.",
+      "reauth_successful": "The new password works."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensors of the box",
+        "menu_options": {
+          "add_sensor": "Add a LoRaWAN sensor",
+          "set_decoder": "Change the decoder of a sensor",
+          "remove_sensor": "Remove a sensor from the box"
+        }
+      },
+      "add_sensor": {
+        "title": "Add a LoRaWAN sensor (OTAA)",
+        "description": "Copy the identifiers printed on the sensor's label or card. The AppKey goes to the box only: Home Assistant does not keep it.",
+        "data": {
+          "deveui": "DevEUI",
+          "joineui": "JoinEUI (AppEUI)",
+          "appkey": "AppKey",
+          "name": "Name",
+          "decoder": "Decoder",
+          "devclass": "Class"
+        },
+        "data_description": {
+          "deveui": "16 hexadecimal digits.",
+          "joineui": "16 hexadecimal digits, or empty: the box then accepts any JoinEUI for this sensor.",
+          "appkey": "32 hexadecimal digits, secret.",
+          "name": "23 characters at most.",
+          "decoder": "The model printed on the sensor, from the box's list. Without one, the raw payload is still received."
+        }
+      },
+      "set_decoder": {
+        "title": "Change the decoder of a sensor",
+        "data": {
+          "sensor": "Sensor",
+          "decoder": "Decoder"
+        }
+      },
+      "remove_sensor": {
+        "title": "Remove a sensor from the box",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "remove_confirm": {
+        "title": "Remove {name}?",
+        "description": "This deletes {name} ({ident}) and its keys from the box, and its device from Home Assistant. To bring it back, it must be declared again with its AppKey, and it will join again.",
+        "data": {
+          "confirm": "Yes, remove this sensor from the box"
+        }
+      }
+    },
+    "error": {
+      "already_declared": "This DevEUI is already declared on the box. Remove it first, or change its decoder.",
+      "invalid_input": "Check the identifiers: DevEUI and JoinEUI 16 hexadecimal digits, AppKey 32, name 23 characters at most.",
+      "cannot_connect": "The box did not answer.",
+      "refused": "The box refused the change.",
+      "confirm_needed": "Tick the box to confirm."
+    },
+    "abort": {
+      "not_loaded": "The box is not connected right now.",
+      "needs_usb_api": "Managing sensors from Home Assistant needs firmware {min_fw} or later on a box connected by USB (or a box on the network). Until then, use the box's web page.",
+      "no_sensors": "No sensor is declared on the box.",
+      "sensor_added": "{name} is declared on the box, and its device is in Home Assistant. Wake it up next to the box (see its manual): its values appear with its first message.",
+      "decoder_changed": "Decoder changed. The new values appear at the next message of the sensor.",
+      "sensor_removed": "{name} was removed from the box and from Home Assistant."
+    }
+  },
+  "selector": {
+    "devclass": {
+      "options": {
+        "a": "A: battery sensor (default)",
+        "c": "C: mains-powered actuator, receives commands at once"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wifi_signal": { "name": "Wi-Fi signal" },
+      "sensors": { "name": "Sensors" },
+      "last_radio_frame": { "name": "Last radio frame" },
+      "started": { "name": "Started" },
+      "free_memory": { "name": "Free memory" },
+      "lorawan_mode": {
+        "name": "LoRaWAN mode",
+        "state": {
+          "local": "Built-in server",
+          "forward": "External server"
+        }
+      },
+      "data_link": {
+        "name": "Data link",
+        "state": {
+          "usb": "USB",
+          "usb_stream": "USB, measurements only",
+          "webhook": "Webhook",
+          "polling": "Polling"
+        }
+      },
+      "rssi": { "name": "RSSI" },
+      "snr": { "name": "SNR" },
+      "spreading_factor": { "name": "Spreading factor" },
+      "last_seen": { "name": "Last seen" },
+      "frame_counter": { "name": "Frame counter" },
+      "join_status": {
+        "name": "Join status",
+        "state": {
+          "never": "Never seen",
+          "joined": "Joined",
+          "active": "Active"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "port_busy": {
+      "message": "The USB port {port} is held by another program (for example the lorawan2mqtt bridge service)."
+    },
+    "port_unavailable": {
+      "message": "The USB port {port} cannot be opened: {error}"
+    },
+    "no_answer": {
+      "message": "The box on {port} does not answer yet (starting?)."
+    },
+    "auth_failed": {
+      "message": "The box refuses the web password."
+    },
+    "update_failed": {
+      "message": "The box cannot be read: {error}"
+    },
+    "needs_usb_api": {
+      "message": "This needs the USB API of the box (firmware 3.7.0 or later)."
+    },
+    "box_refused": {
+      "message": "The box did not do it: {error}"
+    },
+    "downlink_refused": {
+      "message": "The box refused the downlink (verdict {code}: {reason})."
+    },
+    "invalid_downlink": {
+      "message": "Invalid downlink: {error}"
+    },
+    "unknown_device": {
+      "message": "Unknown device."
+    },
+    "not_a_sensor": {
+      "message": "This device is not a sensor of an Awaro box."
+    },
+    "not_loaded": {
+      "message": "The box of this sensor is not connected."
+    }
+  },
+  "issues": {
+    "usb_api_missing": {
+      "title": "Awaro {name}: firmware {fw}, measurements only",
+      "description": "The box {name} is on USB with firmware {fw}. Home Assistant receives its measurements, but adding, removing or configuring sensors from Home Assistant needs firmware {min_fw} or later. Update the box (its web page, Advanced setup, Firmware update), or manage its sensors on its web page. More: {docs}"
+    },
+    "port_busy": {
+      "title": "Awaro {name}: USB port held by another program",
+      "description": "Another program holds the USB port {port}, for example the lorawan2mqtt bridge service. Only one program can hold it. Stop that program (for the service: sudo systemctl disable --now lorawan2mqtt); Home Assistant takes the port at its next try."
+    },
+    "unreachable": {
+      "title": "Awaro {name} unreachable",
+      "description": "Home Assistant has not reached the box ({where}) for more than 30 minutes. Check its power supply and its USB cable or Wi-Fi."
+    },
+    "push_fallback": {
+      "title": "Awaro {name}: measurements read every 30 s",
+      "description": "The box cannot push its measurements to Home Assistant, so Home Assistant reads them every 30 seconds instead (reason: {reason}, {detail}).\n\n- no_slot: the box already has 5 integrations. Remove one on its page /lns, then reload this integration.\n- unreachable: the box cannot reach Home Assistant. Set Settings > System > Network > Local network to an address the box can reach, such as http://IP:8123, where IP is the address of Home Assistant on your network (plain http, not .local), then reload this integration.\n- no_url: Home Assistant has no local address usable by the box: set it as above.\n- refused: the box refused the integration; see its page /lns."
+    },
+    "forward_mode": {
+      "title": "Awaro {name} forwards to an external server",
+      "description": "The box forwards the radio frames to an external LoRaWAN server: it decodes nothing, and Home Assistant receives no measurement. If the sensors should come here, turn on Built-in LoRaWAN server on its web page."
+    }
+  },
+  "services": {
+    "send_downlink": {
+      "name": "Send a downlink",
+      "description": "Queues a command for a LoRaWAN sensor on its Awaro box. A battery sensor (class A) receives it after its next message; a class C one at once. A new downlink replaces the one waiting.",
+      "fields": {
+        "device_id": {
+          "name": "Sensor",
+          "description": "The sensor device."
+        },
+        "port": {
+          "name": "FPort",
+          "description": "Port of the command, 1 to 223, from the sensor's manual."
+        },
+        "payload": {
+          "name": "Payload",
+          "description": "Bytes of the command in hexadecimal, 51 bytes at most."
+        },
+        "confirmed": {
+          "name": "Confirmed",
+          "description": "Ask the sensor to acknowledge the command."
+        }
+      }
+    }
+  }
+}

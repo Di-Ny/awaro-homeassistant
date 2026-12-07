@@ -1,0 +1,89 @@
+# Integration quality scale, tracked as for a Core integration.
+# https://developers.home-assistant.io/docs/core/integration-quality-scale/
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: done
+    comment: >-
+      Measurements are pushed (USB stream, webhook). The box state is read every
+      120 s on USB, 60 s on the network; 30 s only in the polling fallback.
+  brands:
+    status: done
+    comment: brand/icon.png in the integration directory (custom integration).
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: todo
+    comment: awaro 0.4.0 must be published on PyPI (MIT, built by the GitHub workflow).
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: No conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: No triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: done
+    comment: 95 % on pytest-homeassistant-custom-component (Home Assistant 2026.2.3 and 2026.10.4).
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery: done
+  discovery-update-info: done
+  docs-data-update: done
+  docs-examples: todo
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: todo
+  dynamic-devices: done
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations:
+    status: done
+    comment: >-
+      Box and radio entities are translated. Decoded values are named after the
+      field the box sends (temp, hum...): these names come from the decoders.
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: todo
+  repair-issues: done
+  stale-devices:
+    status: done
+    comment: >-
+      A sensor deleted on the box becomes unavailable and its device can then be
+      deleted; deleting it from the options also removes the device. Not removed
+      automatically: a box that lost its configuration must not wipe the history.
+
+  # Platinum
+  async-dependency:
+    status: todo
+    comment: The library runs serial and HTTP I/O in the executor (awaro.aio).
+  inject-websession: todo
+  strict-typing: todo

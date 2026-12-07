@@ -1,0 +1,7 @@
+# pytest-homeassistant-custom-component 0.13.316 pins Home Assistant 2026.2.3,
+# the oldest release this integration supports (Python 3.13).
+pytest-homeassistant-custom-component==0.13.316
+# requirements of Home Assistant's usb integration, a dependency of this one
+aiousbwatcher==1.1.1
+# the library of the integration (manifest.json)
+awaro==0.4.0

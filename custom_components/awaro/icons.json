@@ -1,0 +1,20 @@
+{
+  "entity": {
+    "sensor": {
+      "sensors": { "default": "mdi:access-point-network" },
+      "last_radio_frame": { "default": "mdi:radio-tower" },
+      "started": { "default": "mdi:restart" },
+      "free_memory": { "default": "mdi:memory" },
+      "lorawan_mode": { "default": "mdi:lan-connect" },
+      "data_link": { "default": "mdi:transit-connection-variant" },
+      "snr": { "default": "mdi:signal" },
+      "spreading_factor": { "default": "mdi:sine-wave" },
+      "last_seen": { "default": "mdi:clock-check-outline" },
+      "frame_counter": { "default": "mdi:counter" },
+      "join_status": { "default": "mdi:link-variant" }
+    }
+  },
+  "services": {
+    "send_downlink": { "service": "mdi:download-network" }
+  }
+}

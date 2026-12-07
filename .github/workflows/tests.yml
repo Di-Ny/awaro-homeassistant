@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Tests on Home Assistant 2026.2.3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the test requirements
+        run: pip install -r requirements_test.txt
+      - name: Run the tests
+        run: python -m pytest --cov=custom_components.awaro --cov-report=term-missing

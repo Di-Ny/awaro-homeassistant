@@ -1,0 +1,274 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Ajouter une passerelle Awaro",
+        "description": "Comment la box est-elle reliée à Home Assistant ?",
+        "menu_options": {
+          "pick_port": "Câble USB branché sur cette machine Home Assistant",
+          "network": "Réseau (Wi-Fi), par son adresse"
+        }
+      },
+      "pick_port": {
+        "title": "Awaro en USB",
+        "description": "Choisissez le port USB de la box ({count} port(s) USB ESP32 trouvé(s)). Seul le port USB natif d'une Awaro Pro ou d'une Awaro LT convient ici. Fermez d'abord tout autre programme qui utilise ce port (par exemple le pont lorawan2mqtt).",
+        "data": {
+          "port": "Port USB"
+        },
+        "data_description": {
+          "port": "Sous Linux, le nom stable est /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_…"
+        }
+      },
+      "usb_confirm": {
+        "title": "Awaro trouvée en USB",
+        "description": "{product} {name}, firmware {fw}, sur {port}.\n\nHome Assistant va tenir ce port USB : il reçoit les mesures de tous les capteurs déclarés sur la box, et vous pouvez ajouter, retirer et régler des capteurs depuis Home Assistant. Ni broker ni Wi-Fi nécessaires."
+      },
+      "usb_confirm_stream": {
+        "title": "Awaro trouvée en USB (mesures seulement)",
+        "description": "{product} {name}, firmware {fw}, sur {port}.\n\nHome Assistant va recevoir les mesures de tous les capteurs déclarés sur la box. Ajouter, retirer ou régler des capteurs depuis Home Assistant demande le firmware {min_fw} ou plus récent : d'ici la mise à jour de la box, faites-le sur sa page web."
+      },
+      "network": {
+        "title": "Awaro sur le réseau",
+        "description": "Adresse de la box : son adresse IP, ou awaro-XXXXXX.local (XXXXXX est imprimé sur son étiquette). La box enverra ses mesures à Home Assistant par une intégration webhook qu'elle crée sur la box.",
+        "data": {
+          "host": "Adresse"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Awaro trouvée sur le réseau",
+        "description": "{product} {name} à l'adresse {host}, firmware {fw}. L'ajouter ? La box enverra ses mesures à Home Assistant par une intégration webhook créée sur la box."
+      },
+      "auth": {
+        "title": "Mot de passe web de la box",
+        "description": "La box à l'adresse {host} est protégée par un mot de passe web (bouton cadenas de sa page).",
+        "data": {
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Mot de passe web changé",
+        "description": "La box {name} refuse le mot de passe web enregistré. Saisissez le nouveau.",
+        "data": {
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe"
+        }
+      }
+    },
+    "error": {
+      "not_esp32_port": "Ce n'est pas le port USB natif d'une Awaro (ESP32, identifiant USB 303A:1001). Home Assistant n'écrit jamais sur les autres ports : les puces USB-série équipent aussi les clés Zigbee et Z-Wave.",
+      "port_in_use": "Une autre intégration de Home Assistant utilise ce port.",
+      "port_busy": "Un autre programme tient ce port (par exemple le service du pont lorawan2mqtt). Arrêtez-le, puis réessayez.",
+      "cannot_open": "Le port ne peut pas être ouvert (absent, ou pas de droits).",
+      "not_awaro": "Aucune Awaro n'a répondu ici.",
+      "cannot_connect": "La box ne répond pas à cette adresse.",
+      "invalid_auth": "Nom d'utilisateur ou mot de passe incorrect."
+    },
+    "abort": {
+      "already_configured": "Cette box est déjà configurée.",
+      "not_awaro": "Cet appareil n'est pas une Awaro.",
+      "port_in_use": "Une autre intégration de Home Assistant utilise ce port USB.",
+      "port_busy": "Un autre programme tient le port USB {port} (par exemple le service du pont lorawan2mqtt). Arrêtez-le, puis ajoutez à nouveau la box.",
+      "cannot_open": "Le port USB {port} ne peut pas être ouvert.",
+      "wrong_box": "Cette adresse répond maintenant avec une autre box.",
+      "reauth_successful": "Le nouveau mot de passe fonctionne."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Capteurs de la box",
+        "menu_options": {
+          "add_sensor": "Ajouter un capteur LoRaWAN",
+          "set_decoder": "Changer le décodeur d'un capteur",
+          "remove_sensor": "Retirer un capteur de la box"
+        }
+      },
+      "add_sensor": {
+        "title": "Ajouter un capteur LoRaWAN (OTAA)",
+        "description": "Recopiez les identifiants imprimés sur l'étiquette ou la carte du capteur. L'AppKey va à la box seulement : Home Assistant ne la garde pas.",
+        "data": {
+          "deveui": "DevEUI",
+          "joineui": "JoinEUI (AppEUI)",
+          "appkey": "AppKey",
+          "name": "Nom",
+          "decoder": "Décodeur",
+          "devclass": "Classe"
+        },
+        "data_description": {
+          "deveui": "16 chiffres hexadécimaux.",
+          "joineui": "16 chiffres hexadécimaux, ou vide : la box accepte alors n'importe quel JoinEUI pour ce capteur.",
+          "appkey": "32 chiffres hexadécimaux, secrète.",
+          "name": "23 caractères au plus.",
+          "decoder": "Le modèle imprimé sur le capteur, dans la liste de la box. Sans décodeur, la trame brute arrive quand même."
+        }
+      },
+      "set_decoder": {
+        "title": "Changer le décodeur d'un capteur",
+        "data": {
+          "sensor": "Capteur",
+          "decoder": "Décodeur"
+        }
+      },
+      "remove_sensor": {
+        "title": "Retirer un capteur de la box",
+        "data": {
+          "sensor": "Capteur"
+        }
+      },
+      "remove_confirm": {
+        "title": "Retirer {name} ?",
+        "description": "Cela efface {name} ({ident}) et ses clés de la box, et son appareil de Home Assistant. Pour le retrouver, il faudra le déclarer à nouveau avec son AppKey, et il refera son join.",
+        "data": {
+          "confirm": "Oui, retirer ce capteur de la box"
+        }
+      }
+    },
+    "error": {
+      "already_declared": "Ce DevEUI est déjà déclaré sur la box. Retirez-le d'abord, ou changez son décodeur.",
+      "invalid_input": "Vérifiez les identifiants : DevEUI et JoinEUI 16 chiffres hexadécimaux, AppKey 32, nom 23 caractères au plus.",
+      "cannot_connect": "La box n'a pas répondu.",
+      "refused": "La box a refusé le changement.",
+      "confirm_needed": "Cochez la case pour confirmer."
+    },
+    "abort": {
+      "not_loaded": "La box n'est pas connectée en ce moment.",
+      "needs_usb_api": "Gérer les capteurs depuis Home Assistant demande le firmware {min_fw} ou plus récent sur une box branchée en USB (ou une box sur le réseau). D'ici là, utilisez la page web de la box.",
+      "no_sensors": "Aucun capteur n'est déclaré sur la box.",
+      "sensor_added": "{name} est déclaré sur la box, et son appareil est dans Home Assistant. Réveillez-le près de la box (voir sa notice) : ses valeurs arrivent avec son premier message.",
+      "decoder_changed": "Décodeur changé. Les nouvelles valeurs arrivent au prochain message du capteur.",
+      "sensor_removed": "{name} a été retiré de la box et de Home Assistant."
+    }
+  },
+  "selector": {
+    "devclass": {
+      "options": {
+        "a": "A : capteur sur pile (par défaut)",
+        "c": "C : actionneur sur secteur, reçoit les commandes aussitôt"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wifi_signal": { "name": "Signal Wi-Fi" },
+      "sensors": { "name": "Capteurs" },
+      "last_radio_frame": { "name": "Dernière trame radio" },
+      "started": { "name": "Démarrage" },
+      "free_memory": { "name": "Mémoire libre" },
+      "lorawan_mode": {
+        "name": "Mode LoRaWAN",
+        "state": {
+          "local": "Serveur intégré",
+          "forward": "Serveur externe"
+        }
+      },
+      "data_link": {
+        "name": "Liaison des données",
+        "state": {
+          "usb": "USB",
+          "usb_stream": "USB, mesures seulement",
+          "webhook": "Webhook",
+          "polling": "Interrogation"
+        }
+      },
+      "rssi": { "name": "RSSI" },
+      "snr": { "name": "SNR" },
+      "spreading_factor": { "name": "Facteur d'étalement" },
+      "last_seen": { "name": "Vu pour la dernière fois" },
+      "frame_counter": { "name": "Compteur de trames" },
+      "join_status": {
+        "name": "État du join",
+        "state": {
+          "never": "Jamais vu",
+          "joined": "Join fait",
+          "active": "Actif"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "port_busy": {
+      "message": "Le port USB {port} est tenu par un autre programme (par exemple le service du pont lorawan2mqtt)."
+    },
+    "port_unavailable": {
+      "message": "Le port USB {port} ne peut pas être ouvert : {error}"
+    },
+    "no_answer": {
+      "message": "La box sur {port} ne répond pas encore (démarrage en cours ?)."
+    },
+    "auth_failed": {
+      "message": "La box refuse le mot de passe web."
+    },
+    "update_failed": {
+      "message": "La box ne peut pas être lue : {error}"
+    },
+    "needs_usb_api": {
+      "message": "Cela demande l'API USB de la box (firmware 3.7.0 ou plus récent)."
+    },
+    "box_refused": {
+      "message": "La box ne l'a pas fait : {error}"
+    },
+    "downlink_refused": {
+      "message": "La box a refusé le downlink (verdict {code} : {reason})."
+    },
+    "invalid_downlink": {
+      "message": "Downlink invalide : {error}"
+    },
+    "unknown_device": {
+      "message": "Appareil inconnu."
+    },
+    "not_a_sensor": {
+      "message": "Cet appareil n'est pas un capteur d'une box Awaro."
+    },
+    "not_loaded": {
+      "message": "La box de ce capteur n'est pas connectée."
+    }
+  },
+  "issues": {
+    "usb_api_missing": {
+      "title": "Awaro {name} : firmware {fw}, mesures seulement",
+      "description": "La box {name} est en USB avec le firmware {fw}. Home Assistant reçoit ses mesures, mais ajouter, retirer ou régler des capteurs depuis Home Assistant demande le firmware {min_fw} ou plus récent. Mettez la box à jour (mise à jour du firmware sur sa page web, en configuration avancée), ou gérez ses capteurs sur sa page web. Plus d'informations : {docs}"
+    },
+    "port_busy": {
+      "title": "Awaro {name} : port USB tenu par un autre programme",
+      "description": "Un autre programme tient le port USB {port}, par exemple le service du pont lorawan2mqtt. Un seul programme peut le tenir. Arrêtez ce programme (pour le service : sudo systemctl disable --now lorawan2mqtt) ; Home Assistant prend le port à son prochain essai."
+    },
+    "unreachable": {
+      "title": "Awaro {name} injoignable",
+      "description": "Home Assistant n'a pas joint la box ({where}) depuis plus de 30 minutes. Vérifiez son alimentation et son câble USB ou son Wi-Fi."
+    },
+    "push_fallback": {
+      "title": "Awaro {name} : mesures lues toutes les 30 s",
+      "description": "La box ne peut pas envoyer ses mesures à Home Assistant : Home Assistant les lit donc toutes les 30 secondes (raison : {reason}, {detail}).\n\n- no_slot : la box a déjà 5 intégrations. Retirez-en une sur sa page /lns, puis rechargez cette intégration.\n- unreachable : la box ne joint pas Home Assistant. Réglez Paramètres > Système > Réseau > Réseau local sur une adresse que la box peut joindre, comme http://IP:8123, IP étant l'adresse de Home Assistant sur votre réseau (http simple, pas .local), puis rechargez cette intégration.\n- no_url : Home Assistant n'a pas d'adresse locale utilisable par la box : réglez-la comme ci-dessus.\n- refused : la box a refusé l'intégration ; voir sa page /lns."
+    },
+    "forward_mode": {
+      "title": "Awaro {name} transmet à un serveur externe",
+      "description": "La box transmet les trames radio à un serveur LoRaWAN externe : elle ne décode rien, et Home Assistant ne reçoit aucune mesure. Si les capteurs doivent arriver ici, activez le Serveur LoRaWAN intégré sur sa page web."
+    }
+  },
+  "services": {
+    "send_downlink": {
+      "name": "Envoyer un downlink",
+      "description": "Met en file une commande pour un capteur LoRaWAN sur sa box Awaro. Un capteur sur pile (classe A) la reçoit après son prochain message ; un capteur de classe C aussitôt. Un nouveau downlink remplace celui en attente.",
+      "fields": {
+        "device_id": {
+          "name": "Capteur",
+          "description": "L'appareil du capteur."
+        },
+        "port": {
+          "name": "FPort",
+          "description": "Port de la commande, de 1 à 223, d'après la notice du capteur."
+        },
+        "payload": {
+          "name": "Charge utile",
+          "description": "Octets de la commande en hexadécimal, 51 octets au plus."
+        },
+        "confirmed": {
+          "name": "Confirmé",
+          "description": "Demander au capteur d'accuser réception de la commande."
+        }
+      }
+    }
+  }
+}
