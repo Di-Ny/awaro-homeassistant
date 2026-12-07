@@ -1,6 +1,7 @@
 {
   "domain": "awaro",
   "name": "Awaro",
+  "categories": ["hubs_protocols.wireless_protocols"],
   "codeowners": ["@Di-Ny"],
   "config_flow": true,
   "dependencies": ["usb", "webhook"],
